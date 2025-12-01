@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador Seguro de Senhas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* PALETA DE CORES - Mude aqui para personalizar */
+            --primary-color: #8b5cf6; /* Roxo Violeta */
+            --primary-hover: #7c3aed;
+            --background-dark: #0f172a; /* Azul Escuro Fundo */
+            --card-bg: #1e293b; /* Azul Cinza Card */
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --strength-weak: #ef4444;
+            --strength-medium: #f59e0b;
+            --strength-strong: #10b981; /* Verde Esmeralda */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--background-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 40px;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Header sem marca */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            background: linear-gradient(to right, #a78bfa, #2dd4bf);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        /* Display da Senha */
+        .password-box {
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid #334155;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            transition: border-color 0.3s;
+        }
+
+        .password-box:hover {
+            border-color: var(--primary-color);
+        }
+
+        .password-text {
+            font-family: 'Courier New', monospace;
+            font-size: 22px;
+            font-weight: 600;
+            color: #fff;
+            word-break: break-all;
+            text-align: center;
+            min-height: 27px;
+        }
+
+        /* Medidor de Força */
+        .strength-container {
+            margin-bottom: 25px;
+        }
+
+        .strength-bar-bg {
+            height: 6px;
+            background: #334155;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .strength-fill {
+            height: 100%;
+            width: 0%;
+            transition: width 0.4s ease, background-color 0.4s ease;
+            border-radius: 3px;
+        }
+
+        .strength-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-align: right;
+            font-weight: 600;
+        }
+
+        /* Controles */
+        .controls {
+            margin-bottom: 30px;
+        }
+
+        .slider-container {
+            margin-bottom: 25px;
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .length-val {
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+
+        /* Estilo do Slider (Input Range) */
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            background: #334155;
+            border-radius: 3px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.2s;
+            box-shadow: 0 0 10px rgba(139, 92, 246, 0.5);
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+        }
+
+        /* Checkboxes */
+        .settings-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .checkbox-wrapper {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .checkbox-wrapper input {
+            display: none;
+        }
+
+        .custom-checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #475569;
+            border-radius: 6px;
+            margin-right: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .checkbox-wrapper input:checked + .custom-checkbox {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .custom-checkbox::after {
+            content: '✓';
+            color: white;
+            font-size: 14px;
+            display: none;
+        }
+
+        .checkbox-wrapper input:checked + .custom-checkbox::after {
+            display: block;
+        }
+
+        .checkbox-label {
+            font-size: 14px;
+            color: var(--text-muted);
+            user-select: none;
+        }
+
+        /* Botões */
+        .actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 16px;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-gen {
+            flex: 2;
+            background: var(--primary-color);
+            color: white;
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+        }
+
+        .btn-gen:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn-copy {
+            flex: 1;
+            background: #334155;
+            color: white;
+        }
+
+        .btn-copy:hover {
+            background: #475569;
+        }
+
+        .btn-copy:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Feedback de cópia */
+        .toast {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--strength-strong);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 11px;
+            color: #475569;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div id="copyToast" class="toast">Senha copiada!</div>
+
+        <div class="header">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 10px;">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <h1>Gerador Seguro</h1>
+            <p class="subtitle">Crie senhas fortes localmente</p>
+        </div>
+
+        <div class="password-box">
+            <div id="passwordDisplay" class="password-text">Clique em Gerar</div>
+        </div>
+
+        <div class="strength-container">
+            <div class="strength-bar-bg">
+                <div id="strengthBar" class="strength-fill"></div>
+            </div>
+            <div id="strengthText" class="strength-label">Força: -</div>
+        </div>
+
+        <div class="controls">
+            <div class="slider-container">
+                <div class="slider-header">
+                    <span>Comprimento</span>
+                    <span id="lengthVal" class="length-val">16</span>
+                </div>
+                <input type="range" id="length" min="6" max="50" value="16">
+            </div>
+
+            <div class="settings-grid">
+                <label class="checkbox-wrapper">
+                    <input type="checkbox" id="uppercase" checked>
+                    <span class="custom-checkbox"></span>
+                    <span class="checkbox-label">Maiúsculas (A-Z)</span>
+                </label>
+                <label class="checkbox-wrapper">
+                    <input type="checkbox" id="lowercase" checked>
+                    <span class="custom-checkbox"></span>
+                    <span class="checkbox-label">Minúsculas (a-z)</span>
+                </label>
+                <label class="checkbox-wrapper">
+                    <input type="checkbox" id="numbers" checked>
+                    <span class="custom-checkbox"></span>
+                    <span class="checkbox-label">Números (0-9)</span>
+                </label>
+                <label class="checkbox-wrapper">
+                    <input type="checkbox" id="symbols" checked>
+                    <span class="custom-checkbox"></span>
+                    <span class="checkbox-label">Símbolos (!@#)</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button class="btn btn-gen" onclick="generatePassword()">
+                Gerar Nova Senha
+            </button>
+            <button class="btn btn-copy" id="copyBtn" onclick="copyToClipboard()" disabled>
+                Copiar
+            </button>
+        </div>
+
+        <div class="footer">
+            100% Client-side. Seus dados nunca saem deste navegador.
+        </div>
+    </div>
+
+    <script>
+        // Elementos DOM
+        const display = document.getElementById('passwordDisplay');
+        const lengthSlider = document.getElementById('length');
+        const lengthVal = document.getElementById('lengthVal');
+        const strengthBar = document.getElementById('strengthBar');
+        const strengthText = document.getElementById('strengthText');
+        const copyBtn = document.getElementById('copyBtn');
+        const toast = document.getElementById('copyToast');
+
+        // Configuração Inicial
+        let currentPassword = '';
+
+        // Atualizar valor do slider em tempo real
+        lengthSlider.addEventListener('input', (e) => {
+            lengthVal.textContent = e.target.value;
+            generatePassword(); // Regenerar automaticamente ao deslizar
+        });
+
+        // Listeners para checkboxes regenerarem automaticamente
+        document.querySelectorAll('input[type="checkbox"]').forEach(box => {
+            box.addEventListener('change', generatePassword);
+        });
+
+        function generatePassword() {
+            const length = parseInt(lengthSlider.value);
+            const useUpper = document.getElementById('uppercase').checked;
+            const useLower = document.getElementById('lowercase').checked;
+            const useNumbers = document.getElementById('numbers').checked;
+            const useSymbols = document.getElementById('symbols').checked;
+
+            if (!useUpper && !useLower && !useNumbers && !useSymbols) {
+                display.textContent = 'Selecione uma opção!';
+                display.style.color = '#ef4444';
+                strengthBar.style.width = '0%';
+                strengthText.textContent = '';
+                copyBtn.disabled = true;
+                return;
+            }
+
+            display.style.color = '#fff';
+
+            const charset = {
+                upper: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+                lower: 'abcdefghijklmnopqrstuvwxyz',
+                number: '0123456789',
+                symbol: '!@#$%^&*()_{}[]<>?/'
+            };
+
+            let validChars = '';
+            if (useUpper) validChars += charset.upper;
+            if (useLower) validChars += charset.lower;
+            if (useNumbers) validChars += charset.number;
+            if (useSymbols) validChars += charset.symbol;
+
+            let generated = '';
+            const array = new Uint32Array(length);
+            window.crypto.getRandomValues(array);
+
+            for (let i = 0; i < length; i++) {
+                generated += validChars.charAt(array[i] % validChars.length);
+            }
+
+            currentPassword = generated;
+            display.textContent = generated;
+            copyBtn.disabled = false;
+            
+            checkStrength(generated);
+        }
+
+        function checkStrength(password) {
+            let strength = 0;
+            
+            // Regras básicas de pontuação
+            if (password.length >= 8) strength += 10;
+            if (password.length >= 12) strength += 20;
+            if (password.length >= 16) strength += 20;
+            if (/[A-Z]/.test(password)) strength += 10;
+            if (/[0-9]/.test(password)) strength += 10;
+            if (/[^A-Za-z0-9]/.test(password)) strength += 20;
+
+            // Limitar a 100
+            strength = Math.min(100, strength);
+
+            // Atualizar UI
+            strengthBar.style.width = `${strength}%`;
+            
+            let color, text;
+            if (strength < 40) {
+                color = 'var(--strength-weak)';
+                text = 'Fraca';
+            } else if (strength < 70) {
+                color = 'var(--strength-medium)';
+                text = 'Média';
+            } else {
+                color = 'var(--strength-strong)';
+                text = 'Forte';
+            }
+
+            strengthBar.style.backgroundColor = color;
+            strengthText.textContent = `Força: ${text}`;
+            strengthText.style.color = color;
+        }
+
+        function copyToClipboard() {
+            if (!currentPassword) return;
+
+            navigator.clipboard.writeText(currentPassword).then(() => {
+                showToast();
+            });
+        }
+
+        function showToast() {
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+        // Gerar senha ao carregar a página
+        window.addEventListener('load', generatePassword);
+    </script>
+</body>
+</html>
